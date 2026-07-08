@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Time Capsule</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Digital Time Capsule</h1>
+      <p>Store memories, notes, or images that unlock on a future date.</p>
+    </header>
+
+    <section class="form-card">
+      <h2>Create a Capsule</h2>
+      <form id="capsuleForm">
+        <div class="grid">
+          <label>
+            <span>Title</span>
+            <input type="text" id="title" required maxlength="50" placeholder="My first memory" />
+          </label>
+
+          <label>
+            <span>Unlock date & time</span>
+            <div class="picker-wrapper">
+              <button type="button" id="openPickerBtn" class="picker-trigger">
+                <span id="selectedDateTimeText">Choose date & time</span>
+              </button>
+              <input type="hidden" id="unlockDateValue" />
+              <input type="hidden" id="unlockTimeValue" />
+            </div>
+          </label>
+        </div>
+
+        <label>
+          <span>Message</span>
+          <textarea id="message" rows="5" required maxlength="500" placeholder="Write a note you want to open later..."></textarea>
+        </label>
+
+        <div class="grid">
+          <label>
+            <span>Upload image</span>
+            <input type="file" id="imageInput" accept="image/*" />
+          </label>
+
+          <label>
+            <span>Visibility</span>
+            <select id="visibility">
+              <option value="Private">Private</option>
+              <option value="Public">Public</option>
+            </select>
+          </label>
+        </div>
+
+        <img id="imagePreview" class="image-preview" alt="Selected preview" />
+
+        <button type="submit" class="submit-btn">Store Capsule</button>
+      </form>
+    </section>
+
+    <section class="summary-card">
+      <div class="stat">
+        <h3 id="totalCount">0</h3>
+        <p>Total</p>
+      </div>
+      <div class="stat">
+        <h3 id="lockedCount">0</h3>
+        <p>Locked</p>
+      </div>
+      <div class="stat">
+        <h3 id="unlockedCount">0</h3>
+        <p>Unlocked</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Your Capsules</h2>
+      <div id="capsulesList" class="capsules-list"></div>
+    </section>
+  </div>
+
+  <div id="pickerModal" class="picker-modal" aria-hidden="true">
+    <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="picker-top">
+        <h3 id="pickerTitle">Pick unlock date & time</h3>
+        <button type="button" id="closePickerBtn" class="icon-btn" aria-label="Close">×</button>
+      </div>
+
+      <div class="picker-body">
+        <div class="calendar-panel">
+          <div class="month-nav">
+            <button type="button" id="prevMonthBtn" class="nav-btn" aria-label="Previous month">←</button>
+            <div id="monthLabel" class="month-label"></div>
+            <button type="button" id="nextMonthBtn" class="nav-btn" aria-label="Next month">→</button>
+          </div>
+
+          <div class="weekdays">
+            <span>Sun</span>
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+          </div>
+
+          <div id="calendarDays" class="calendar-days"></div>
+        </div>
+
+        <div class="time-panel">
+          <div class="time-header">
+            <h4>Time</h4>
+            <div id="selectedTimeText" class="selected-time">00:00</div>
+          </div>
+          <div id="timeSlots" class="time-slots"></div>
+        </div>
+      </div>
+
+      <div class="picker-actions">
+        <button type="button" id="cancelPickerBtn" class="secondary-btn">Cancel</button>
+        <button type="button" id="confirmPickerBtn" class="primary-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
