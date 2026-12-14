@@ -26,7 +26,16 @@ const pickerModal = document.getElementById("pickerModal");
 const unlockDateValue = document.getElementById("unlockDateValue");
 const unlockTimeValue = document.getElementById("unlockTimeValue");
 
-let capsules = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+function loadCapsules() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+let capsules = loadCapsules();
 
 let selectedDateTime = getDefaultSelectedDateTime();
 let calendarMonth = new Date(selectedDateTime.getFullYear(), selectedDateTime.getMonth(), 1);
@@ -42,7 +51,24 @@ function getDefaultSelectedDateTime() {
 }
 
 function saveCapsules() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(capsules));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(capsules));
+    return true;
+  } catch {
+    alert("Storage limit exceeded. Try a smaller image or delete old capsules.");
+    return false;
+  }
+}
+
+function formatLocalDateValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function isSafeImageDataUrl(value) {
+  return typeof value === "string" && /^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,/i.test(value);
 }
 
 function escapeHtml(text) {
@@ -109,7 +135,7 @@ function previewSelectedImage(file) {
 
 function updateHiddenInputs() {
   if (selectedDateTime) {
-    unlockDateValue.value = selectedDateTime.toISOString().split("T")[0];
+    unlockDateValue.value = formatLocalDateValue(selectedDateTime);
     unlockTimeValue.value = selectedDateTime.toTimeString().slice(0, 5);
   } else {
     unlockDateValue.value = "";
@@ -338,7 +364,10 @@ form.addEventListener("submit", async (event) => {
   };
 
   capsules.unshift(newCapsule);
-  saveCapsules();
+  if (!saveCapsules()) {
+    capsules.shift();
+    return;
+  }
   form.reset();
   resetPickerSelection();
   imagePreview.src = "";
@@ -371,10 +400,11 @@ function renderCapsules() {
 
   capsules.forEach((capsule) => {
     const unlocked = isUnlocked(capsule.unlockDate);
+    const safeImage = isSafeImageDataUrl(capsule.image) ? capsule.image : "";
 
-    const mediaSection = capsule.image
+    const mediaSection = safeImage
       ? unlocked
-        ? `<img class="capsule-image" src="${capsule.image}" alt="${escapeHtml(capsule.title)}" />`
+        ? `<img class="capsule-image" src="${safeImage}" alt="${escapeHtml(capsule.title)}" />`
         : `<div class="locked-placeholder">Image hidden until unlock</div>`
       : "";
 
@@ -413,5 +443,11 @@ function render() {
 
 updatePickerDisplay();
 render();
+
+setInterval(() => {
+  if (capsules.length > 0) {
+    render();
+  }
+}, 1000);
 
 setInterval(render, 1000);
