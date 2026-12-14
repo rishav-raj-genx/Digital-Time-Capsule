@@ -275,6 +275,9 @@ function openPicker() {
 }
 
 function closePicker() {
+  if (pickerModal.contains(document.activeElement)) {
+    openPickerBtn.focus();
+  }
   pickerModal.classList.remove("open");
   pickerModal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
@@ -414,6 +417,7 @@ function renderCapsules() {
 
     const card = document.createElement("article");
     card.className = "capsule-card";
+    card.dataset.unlocked = unlocked ? "1" : "0";
     card.innerHTML = `
       <div class="capsule-top">
         <div>
@@ -427,7 +431,7 @@ function renderCapsules() {
       ${contentSection}
 
       <div class="unlock-box">
-        <p class="unlock-text">${unlocked ? "Unlocked now" : getCountdownText(capsule.unlockDate)}</p>
+        <p class="unlock-text" data-unlock-date="${escapeHtml(capsule.unlockDate)}">${unlocked ? "Unlocked now" : getCountdownText(capsule.unlockDate)}</p>
         <button class="delete-btn" data-id="${capsule.id}">Delete</button>
       </div>
     `;
@@ -441,12 +445,36 @@ function render() {
   renderCapsules();
 }
 
+function tickCountdowns() {
+  let stateChanged = false;
+
+  capsulesList.querySelectorAll(".capsule-card").forEach((card) => {
+    const unlockEl = card.querySelector(".unlock-text");
+    if (!unlockEl) return;
+
+    const unlockDate = unlockEl.dataset.unlockDate;
+    const nowUnlocked = isUnlocked(unlockDate);
+    if (nowUnlocked !== (card.dataset.unlocked === "1")) {
+      stateChanged = true;
+      return;
+    }
+
+    if (!nowUnlocked) {
+      unlockEl.textContent = getCountdownText(unlockDate);
+    }
+  });
+
+  if (stateChanged) {
+    render();
+  }
+}
+
 updatePickerDisplay();
 render();
 
 setInterval(() => {
   if (capsules.length > 0) {
-    render();
+    tickCountdowns();
   }
 }, 1000);
 
